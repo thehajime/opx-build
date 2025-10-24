@@ -3,7 +3,10 @@ LABEL maintainer="ops-dev@lists.openswitch.net"
 
 ENV DIST stretch
 
-RUN apt-get -qq update && apt-get -qq upgrade -y \
+RUN sed -i 's/deb.debian.org/archive.debian.org/g' /etc/apt/sources.list \
+ && sed -i 's/security.debian.org/archive.debian.org/g' /etc/apt/sources.list \
+ && sed -i '/stretch-updates/d' /etc/apt/sources.list \
+ && apt-get -qq update && apt-get -qq upgrade -y \
  && apt-get -qq install -y --no-install-recommends \
     build-essential \
     cowbuilder \
@@ -28,7 +31,8 @@ RUN apt-get -qq update && apt-get -qq upgrade -y \
  && apt-get -qq autoremove -y && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Pyang not available as Debian package
-RUN pip2 install pyang requests-file \
+RUN pip2 install setuptools
+RUN pip2 install pyang requests-file==1.5.1 pathlib pathlib2 \
  && ln -s /usr/local/bin/pyang /usr/bin
 
 # Get OPX and other Debian GPG keys
